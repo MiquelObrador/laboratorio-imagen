@@ -27,7 +27,9 @@ tema03/             Tema 3: transformaciones geométricas con matrices homogéne
 tema04/             Tema 4: umbral y Otsu («gánale a Otsu», iluminación no uniforme,
                     umbral adaptativo), crecimiento de regiones paso a paso (4/8
                     vecinos) y k-medias animado; problemas tipo examen de crecimiento
-                    de regiones (pintar la máscara) y de k-medias 1D
+                    de regiones (pintar la máscara) y de k-medias 1D; morfología (pintar una
+                    máscara, ES4/ES8, regla del borde, problemas 5 × 5 de dilatación,
+                    erosión, apertura, cierre y contorno)
 ```
 
 Para añadir un tema: copiar `tema01/` como `temaXX/`, cambiar las pestañas y

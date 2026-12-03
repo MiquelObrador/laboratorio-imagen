@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tema 4 — Laboratorio de imagen</title>
-<meta name="description" content="Simulaciones interactivas del Tema 4: umbral y método de Otsu con iluminación no uniforme, crecimiento de regiones paso a paso y k-medias, con problemas tipo examen.">
+<meta name="description" content="Simulaciones interactivas del Tema 4: umbral y método de Otsu con iluminación no uniforme, crecimiento de regiones paso a paso, k-medias y operaciones morfológicas, con problemas tipo examen.">
 <link rel="icon" href="../assets/icono.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Laboratorio de imagen">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Laboratorio de imagen: simulaciones de procesado de imagen">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/estilo.css?v=9">
+<link rel="stylesheet" href="../assets/estilo.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -33,6 +33,7 @@
     <a href="#umbral">1 · Umbral y Otsu</a>
     <a href="#crecimiento">2 · Crecimiento de regiones</a>
     <a href="#kmedias">3 · K-medias</a>
+    <a href="#morfologia">4 · Morfología</a>
   </div>
 </nav>
 
@@ -185,6 +186,67 @@
     <div id="kp-resultado"></div>
   </div>
 </section>
+<!-- ============ 4. MORFOLOGÍA ============ -->
+<section class="lab" id="morfologia">
+  <h2>Operaciones morfológicas: dilatación, erosión, apertura y cierre</h2>
+  <p class="lead">El <b>elemento estructural</b> (ES) recorre la máscara. <b>Dilatación</b>: 1 si algún 1 del ES cae sobre un 1. <b>Erosión</b>: 1 solo si todos caen sobre 1. Apertura = erosión + dilatación; cierre = dilatación + erosión. Haz clic (o arrastra) sobre la máscara para pintar o borrar.</p>
+  <div class="grid">
+    <div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <div><div class="muted">Máscara (pinta aquí)</div><table class="rejilla binaria clic" id="mo-ent" aria-label="Máscara de entrada"></table></div>
+        <div><div class="muted" id="mo-titulo">Resultado</div><table class="rejilla binaria" id="mo-sal" aria-label="Resultado"></table></div>
+      </div>
+      <p class="readout" id="mo-info" style="color:var(--text)"></p>
+    </div>
+    <div>
+      <div class="card">
+        <div class="radios" role="radiogroup">
+          <label><input type="radio" name="mo-es" value="4" checked> ES<sub>4</sub> (cruz)</label>
+          <label><input type="radio" name="mo-es" value="8"> ES<sub>8</sub> (3 × 3)</label>
+        </div>
+        <div class="radios" role="radiogroup" style="margin-top:6px">
+          <label><input type="radio" name="mo-fuera" value="0" checked> Fuera de la imagen = 0 (examen)</label>
+          <label><input type="radio" name="mo-fuera" value="1"> Fuera = 1 (Octave/OpenCV al erosionar)</label>
+        </div>
+        <div class="btns">
+          <button class="primary" data-op="dilatar">Dilatar</button>
+          <button class="primary" data-op="erosionar">Erosionar</button>
+          <button data-op="abrir">Apertura</button>
+          <button data-op="cerrar">Cierre</button>
+          <button data-op="contorno">Contorno (D − M)</button>
+        </div>
+        <div class="btns">
+          <button id="mo-anim">▶ Paso a paso</button>
+          <button id="mo-usar">Usar el resultado como máscara</button>
+        </div>
+        <div class="btns">
+          <button data-ej="anillo">Ejemplo: anillo</button>
+          <button data-ej="celulas">Células con ruido</button>
+          <button data-ej="vacia">Vaciar</button>
+        </div>
+      </div>
+      <div class="reto">
+        <strong>Reto.</strong> (1) Con el anillo, ¿qué hace el cierre? ¿Y la apertura? (2) Cambia a «fuera = 1» y repite el cierre: ¿qué cambia en el borde? (3) Con «Células con ruido», deja las 4 células sin motas ni agujeros con el menor número de operaciones. (4) Erosiona y luego dilata: ¿vuelve la máscara original?
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin-top:0">Problema tipo examen: pinta tú el resultado</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+      <div><div class="muted">M</div><table class="rejilla binaria grande" id="mp-ent" aria-label="Matriz del problema"></table></div>
+      <div><div class="muted">Tu respuesta (haz clic)</div><table class="rejilla binaria grande clic" id="mp-resp" aria-label="Respuesta"></table></div>
+      <div style="flex:1;min-width:240px">
+        <div id="mp-enunciado"></div>
+        <div class="btns">
+          <button class="primary" id="mp-comprobar">Comprobar</button>
+          <button id="mp-otro">Otro problema</button>
+        </div>
+        <div id="mp-resultado"></div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 <footer>
   <div class="wrap">
@@ -197,5 +259,6 @@
 <script src="umbral.js?v=1"></script>
 <script src="crecimiento.js?v=1"></script>
 <script src="kmedias.js?v=1"></script>
+<script src="morfologia.js?v=1"></script>
 </body>
 </html>

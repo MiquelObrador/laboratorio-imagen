@@ -225,3 +225,9 @@ table.rejilla.clic td { cursor: pointer; user-select: none; }
 table.km { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; margin-top: 8px; }
 table.km td, table.km th { border: 1px solid var(--border); padding: 3px 8px; text-align: center; }
 table.km td.min { font-weight: 700; }
+/* Tema 4: morfología (máscaras binarias) */
+table.rejilla.binaria td { min-width: 1.6em; height: 1.6em; padding: 0; font-size: .75rem; color: var(--muted); }
+table.rejilla.binaria.grande td { min-width: 2.6em; height: 2.6em; font-size: .95rem; }
+table.rejilla.binaria td.uno { background: #3f8f9e; color: #fff; }
+table.rejilla.binaria td.nuevo1 { background: #7fd0a0; color: #111; }
+table.rejilla.binaria td.quitado { background: #f4c0c0; color: #111; }
