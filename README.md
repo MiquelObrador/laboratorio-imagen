@@ -30,6 +30,9 @@ tema04/             Tema 4: umbral y Otsu («gánale a Otsu», iluminación no u
                     de regiones (pintar la máscara) y de k-medias 1D; morfología (pintar una
                     máscara, ES4/ES8, regla del borde, problemas 5 × 5 de dilatación,
                     erosión, apertura, cierre y contorno)
+tema05/             Tema 5: volumen 3D sintético (tres planos, MIP, crecimiento de regiones
+                    con 6 o 26 vecinos), perfusión (modelo generalizado, curvas tipo I/II/III,
+                    película y mapas paramétricos) y difusión (ADC, minicálculo)
 ```
 
 Para añadir un tema: copiar `tema01/` como `temaXX/`, cambiar las pestañas y

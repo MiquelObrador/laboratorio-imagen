@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema 5 — Laboratorio de imagen</title>
+<meta name="description" content="Simulaciones interactivas del Tema 5: un volumen 3D en tres planos con conectividad 6 y 26, perfusión con curvas de captación y mapas paramétricos, y difusión (ADC).">
+<link rel="icon" href="../assets/icono.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Laboratorio de imagen">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Laboratorio de imagen · Tema 5">
+<meta property="og:description" content="Explora un volumen 3D, crecimiento de regiones con 6 o 26 vecinos, curvas de captación tipo I/II/III con mapas paramétricos y el ADC de la difusión.">
+<meta property="og:url" content="https://miquelobrador.github.io/laboratorio-imagen/tema05/">
+<meta property="og:image" content="https://miquelobrador.github.io/laboratorio-imagen/assets/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Laboratorio de imagen: simulaciones de procesado de imagen">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/estilo.css?v=10">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><a href="../">Laboratorio de imagen</a> · Tema 5</h1>
+    <span class="sub">Procesado 3D y 4D</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <a href="#volumen">1 · Explora un volumen</a>
+    <a href="#perfusion">2 · Perfusión y mapas paramétricos</a>
+    <a href="#difusion">3 · Difusión (ADC)</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 1. VOLUMEN 3D ============ -->
+<section class="lab" id="volumen">
+  <h2>Un volumen 3D: tres planos y 6 frente a 26 vecinos</h2>
+  <p class="lead">Un volumen es una matriz 3D de vóxeles: solo se puede ver corte a corte. Haz clic en cualquier plano para mover la cruz. Dentro hay dos vasos que solo se tocan por <b>una esquina</b>: pon la semilla en uno y haz crecer la región con 6 o con 26 vecinos.</p>
+  <div class="grid">
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div><div class="muted">Axial (z)</div><canvas class="img" id="vo-ax" aria-label="Corte axial"></canvas></div>
+        <div><div class="muted">Coronal (y)</div><canvas class="img" id="vo-co" aria-label="Corte coronal"></canvas></div>
+        <div><div class="muted">Sagital (x)</div><canvas class="img" id="vo-sa" aria-label="Corte sagital"></canvas></div>
+      </div>
+      <p class="readout" id="vo-info" style="color:var(--text)"></p>
+    </div>
+    <div>
+      <div class="card">
+        <label style="display:block;margin:6px 0"><input type="checkbox" id="vo-mip"> Proyección de máxima intensidad (MIP) en lugar de cortes</label>
+        <div class="radios" role="radiogroup">
+          <label><input type="radio" name="vo-vec" value="6" checked> 6 vecinos (caras)</label>
+          <label><input type="radio" name="vo-vec" value="26"> 26 vecinos (cubo entero)</label>
+        </div>
+        <div class="btns">
+          <button class="primary" id="vo-crecer">Crecer desde la cruz</button>
+          <button id="vo-borrar">Borrar la región</button>
+          <button id="vo-vaso">Llevar la cruz al vaso</button>
+        </div>
+      </div>
+      <div class="reto">
+        <strong>Reto.</strong> (1) Con la cruz en un vaso, crece con 6 vecinos: ¿cuántos vóxeles salen? (2) Repite con 26: ¿qué ha pasado? Busca el punto donde se tocan. (3) Activa la MIP: ¿se ven los dos vasos? ¿Sabrías decir si se tocan solo con la MIP?
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. PERFUSIÓN ============ -->
+<section class="lab" id="perfusion">
+  <h2>Perfusión: curvas de captación y mapas paramétricos</h2>
+  <p class="lead">Un órgano sintético con un tumor, adquirido cada 3 s durante 5 minutos tras inyectar contraste. Cada vóxel sigue el modelo generalizado del temario: <span class="formula">C<sub>t</sub>(t) = v<sub>p</sub>·C<sub>a</sub>(t) + K<sup>trans</sup>·∫ C<sub>a</sub>(τ)·e<sup>−k<sub>ep</sub>(t−τ)</sup> dτ</span>. Haz clic en un vóxel para ver su curva.</p>
+  <div class="grid">
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><div class="muted" id="pe-t-titulo">Imagen en t = 0 s</div><canvas class="img" id="pe-img" style="cursor:crosshair" aria-label="Imagen en el tiempo"></canvas></div>
+        <div><div class="muted">Mapa paramétrico sobre la anatomía</div><canvas class="img" id="pe-mapa" style="cursor:crosshair" aria-label="Mapa paramétrico"></canvas></div>
+      </div>
+      <canvas class="plot" id="pe-curva" width="640" height="220" style="margin-top:8px" aria-label="Curva de captación"></canvas>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctrl"><label for="pe-t">Tiempo <output for="pe-t"></output></label>
+          <input type="range" id="pe-t" min="0" max="99" step="1" value="0"></div>
+        <div class="btns"><button class="primary" id="pe-play">▶ Película</button></div>
+        <div class="ctrl"><label for="pe-param">Mapa</label>
+          <select id="pe-param">
+            <option value="max">Nivel máximo</option>
+            <option value="ttp">Tiempo hasta el máximo</option>
+            <option value="pend">Pendiente máxima</option>
+            <option value="auc">Área bajo la curva</option>
+            <option value="lavado">Lavado (final / máximo)</option>
+          </select></div>
+        <h3 style="margin:10px 0 4px">Parámetros del tumor</h3>
+        <div class="ctrl"><label for="pe-kt">K<sup>trans</sup> (min⁻¹) <output for="pe-kt"></output></label>
+          <input type="range" id="pe-kt" min="0.05" max="2" step="0.05" value="1.6"></div>
+        <div class="ctrl"><label for="pe-kep">k<sub>ep</sub> (min⁻¹) <output for="pe-kep"></output></label>
+          <input type="range" id="pe-kep" min="0.02" max="3" step="0.02" value="2.4"></div>
+        <div class="ctrl"><label for="pe-vp">v<sub>p</sub> <output for="pe-vp"></output></label>
+          <input type="range" id="pe-vp" min="0" max="0.2" step="0.01" value="0.1"></div>
+        <p class="readout" id="pe-info" style="color:var(--text)"></p>
+      </div>
+      <div class="reto">
+        <strong>Reto.</strong> (1) Compara la curva del tumor con la del tejido normal: ¿qué tipo es cada una (I, II o III)? (2) Baja k<sub>ep</sub> del tumor poco a poco: ¿cuándo pasa de tipo III a tipo II? ¿Y a tipo I? (3) ¿En qué mapa se ve mejor el tumor? ¿Por qué el «tiempo hasta el máximo» lo separa tan bien?
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. DIFUSIÓN ============ -->
+<section class="lab" id="difusion">
+  <h2>Difusión: la señal frente al valor b y el ADC</h2>
+  <p class="lead">En difusión, la 4.ª dimensión no es el tiempo sino el valor <i>b</i>. La señal cae como <span class="formula">S<sub>b</sub> = S<sub>0</sub>·e<sup>−b·ADC</sup></span>: donde el agua se mueve poco (un tumor, con muchas células), el ADC es bajo y la señal cae despacio.</p>
+  <div class="grid">
+    <div>
+      <canvas class="plot" id="di-curva" width="640" height="300" aria-label="Señal frente al valor b"></canvas>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctrl"><label for="di-b">Valor b (s/mm²) <output for="di-b"></output></label>
+          <input type="range" id="di-b" min="0" max="2000" step="50" value="1000"></div>
+        <div class="ctrl"><label for="di-adc">ADC del tumor (×10⁻³ mm²/s) <output for="di-adc"></output></label>
+          <input type="range" id="di-adc" min="0.3" max="3" step="0.05" value="0.7"></div>
+        <p class="readout" id="di-info" style="color:var(--text)"></p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-top:0">Minicálculo</h3>
+        <div id="dp-enunciado"></div>
+        <div class="ctrl" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label>ADC = <input type="number" id="dp-r" step="0.01"> ×10⁻³ mm²/s</label>
+        </div>
+        <div class="btns">
+          <button class="primary" id="dp-comprobar">Comprobar</button>
+          <button id="dp-otro">Otro</button>
+        </div>
+        <div id="dp-resultado"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    Teledetección y Procesado de Imágenes · Grado en Física, UNIR · Curso 2026-27.
+    Todas las imágenes son sintéticas, generadas en tu navegador; no son datos de pacientes.
+  </div>
+</footer>
+<script src="../assets/comun.js?v=7"></script>
+<script src="../tema02/fantoma.js?v=1"></script>
+<script src="volumen.js?v=1"></script>
+<script src="perfusion.js?v=1"></script>
+<script src="difusion.js?v=1"></script>
+</body>
+</html>
