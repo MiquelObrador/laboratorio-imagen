@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema 6 — Laboratorio de imagen</title>
+<meta name="description" content="Simulaciones interactivas del Tema 6: texturas y matriz de co-ocurrencia (GLCM) con las métricas de Haralick, forma de una lesión (circularidad y el perímetro de los píxeles) y estadística de una ROI con z-score.">
+<link rel="icon" href="../assets/icono.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Laboratorio de imagen">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Laboratorio de imagen · Tema 6">
+<meta property="og:description" content="Pinta una textura y mira su GLCM, dibuja una lesión y mide su circularidad, y comprueba qué descriptores de una ROI se fían de quien la dibuja.">
+<meta property="og:url" content="https://miquelobrador.github.io/laboratorio-imagen/tema06/">
+<meta property="og:image" content="https://miquelobrador.github.io/laboratorio-imagen/assets/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Laboratorio de imagen: simulaciones de procesado de imagen">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/estilo.css?v=10">
+<style>
+  .tabla-mini { border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; width: 100%; }
+  .tabla-mini td, .tabla-mini th { padding: 3px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+  .tabla-mini td:first-child, .tabla-mini th:first-child { text-align: left; }
+  .barra { height: 8px; border-radius: 4px; background: var(--accent); display: inline-block; vertical-align: middle; }
+  .opciones-juego { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><a href="../">Laboratorio de imagen</a> · Tema 6</h1>
+    <span class="sub">Extracción de características</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <a href="#textura">1 · Texturas y GLCM</a>
+    <a href="#forma">2 · La forma de una lesión</a>
+    <a href="#estadistica">3 · Estadística de una ROI</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 1. TEXTURAS ============ -->
+<section class="lab" id="textura">
+  <h2>Texturas: el histograma y la matriz de co-ocurrencia (GLCM)</h2>
+  <p class="lead">El histograma no sabe <b>dónde</b> está cada gris. La <b>GLCM</b> cuenta cuántas veces un nivel tiene <b>al lado</b> otro nivel: en la diagonal están las parejas de vecinos iguales. Elige una textura o <b>píntala</b> con el ratón, y cambia qué se entiende por «al lado».</p>
+  <div class="grid">
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><div class="muted">Imagen (8 niveles de gris). Arrastra para pintar.</div><canvas class="img" id="tx-img" style="cursor:crosshair" aria-label="Textura"></canvas></div>
+        <div><div class="muted" id="tx-glcm-tit">GLCM: fila = nivel del píxel, columna = nivel del vecino</div><canvas class="img" id="tx-glcm" aria-label="Matriz de co-ocurrencia"></canvas></div>
+      </div>
+      <canvas class="plot" id="tx-hist" width="640" height="130" style="margin-top:8px" aria-label="Histograma"></canvas>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctrl"><label for="tx-tipo">Textura</label>
+          <select id="tx-tipo">
+            <option value="lisa">Lisa (manchas suaves)</option>
+            <option value="vert">Rayas verticales</option>
+            <option value="horiz">Rayas horizontales</option>
+            <option value="tablero">Tablero de ajedrez</option>
+            <option value="mitad">Mitad oscura, mitad clara</option>
+            <option value="ruido">Ruido</option>
+            <option value="tumor">«Tumor» heterogéneo</option>
+          </select></div>
+        <div class="ctrl"><label>Vecino</label>
+          <div class="radios" role="radiogroup">
+            <label><input type="radio" name="tx-off" value="0,1" checked> a la derecha</label>
+            <label><input type="radio" name="tx-off" value="1,0"> abajo</label>
+            <label><input type="radio" name="tx-off" value="1,1"> en diagonal</label>
+            <label><input type="radio" name="tx-off" value="0,3"> 3 píxeles a la derecha</label>
+          </div></div>
+        <div class="ctrl"><label for="tx-pincel">Nivel del pincel <output for="tx-pincel"></output></label>
+          <input type="range" id="tx-pincel" min="0" max="7" step="1" value="7"></div>
+        <table class="tabla-mini" id="tx-tabla"></table>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Juego: ¿de qué textura es esta GLCM?</h3>
+        <p class="muted" style="margin:0">Se tapa la imagen. Mira solo la GLCM y elige.</p>
+        <div class="btns"><button class="primary" id="tx-jugar">Nueva GLCM misteriosa</button></div>
+        <div class="opciones-juego" id="tx-opciones"></div>
+        <div id="tx-juego-res"></div>
+      </div>
+      <div class="reto">
+        <strong>Reto.</strong> (1) El tablero de ajedrez y «mitad oscura, mitad clara» tienen el <b>mismo histograma</b>: ¿y la misma GLCM? (2) Con las rayas verticales, cambia el vecino de «a la derecha» a «abajo»: ¿qué pasa con el contraste? (3) Pinta una mancha clara en la textura lisa: ¿qué métrica cambia más?
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. FORMA ============ -->
+<section class="lab" id="forma">
+  <h2>La forma de una lesión: circularidad y compactibilidad</h2>
+  <p class="lead">Las lesiones benignas suelen ser redondas y de borde nítido; las malignas, irregulares y espiculadas. La <b>circularidad</b> <span class="formula">C = 4π·A / P²</span> vale 1 en un círculo y baja cuanto más irregular es la forma. Diseña una lesión con los controles o <b>dibújala</b> a mano alzada.</p>
+  <div class="grid">
+    <div>
+      <canvas class="img" id="fo-img" style="cursor:crosshair;max-width:520px" aria-label="Lesión"></canvas>
+      <p class="readout" id="fo-info" style="color:var(--text)"></p>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctrl"><label for="fo-irr">Irregularidad <output for="fo-irr"></output></label>
+          <input type="range" id="fo-irr" min="0" max="0.7" step="0.02" value="0"></div>
+        <div class="ctrl"><label for="fo-n">N.º de lóbulos o espículas <output for="fo-n"></output></label>
+          <input type="range" id="fo-n" min="3" max="16" step="1" value="6"></div>
+        <div class="ctrl"><label for="fo-punta">De lóbulos redondos a espículas <output for="fo-punta"></output></label>
+          <input type="range" id="fo-punta" min="1" max="12" step="1" value="1"></div>
+        <div class="ctrl"><label for="fo-elong">Elongación <output for="fo-elong"></output></label>
+          <input type="range" id="fo-elong" min="1" max="3" step="0.1" value="1"></div>
+        <div class="ctrl"><label for="fo-res">Píxeles en el diámetro <output for="fo-res"></output></label>
+          <input type="range" id="fo-res" min="8" max="160" step="4" value="40"></div>
+        <div class="btns">
+          <button id="fo-circulo">Círculo</button>
+          <button id="fo-benigna">Benigna típica</button>
+          <button id="fo-maligna">Maligna típica</button>
+        </div>
+        <p class="muted" style="margin:4px 0">O arrastra sobre la imagen para dibujar el contorno.</p>
+        <table class="tabla-mini" id="fo-tabla"></table>
+      </div>
+      <div class="reto">
+        <strong>Reto: π = 4.</strong> (1) Pulsa «Círculo» y mira el perímetro contado por <b>lados de píxel</b>: ¿cuánto vale dividido por el diámetro? (2) Sube los píxeles en el diámetro hasta 160: ¿se acerca a π? ¿Y el perímetro con diagonales? (3) Dibuja la lesión más espiculada que puedas: ¿bajas de C = 0,2?
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. ESTADÍSTICA ============ -->
+<section class="lab" id="estadistica">
+  <h2>Estadística de una ROI: ¿qué número va al informe?</h2>
+  <p class="lead">Un tumor sintético (en un mapa tipo PET) dentro de tejido sano. La ROI es un círculo: cambia su radio y mira qué descriptores se mueven. El temario recomienda <b>mediana</b>, <b>desviación típica</b> y <b>rango percentil 10–90</b>.</p>
+  <div class="grid">
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:10px;align-items:start">
+        <div><div class="muted">Mapa y ROI (haz clic para moverla)</div><canvas class="img" id="es-img" style="cursor:crosshair" aria-label="Mapa con la ROI"></canvas></div>
+        <div><div class="muted">Histograma de la ROI</div><canvas class="plot" id="es-hist" width="520" height="300" aria-label="Histograma de la ROI"></canvas></div>
+      </div>
+      <table class="tabla-mini" id="es-tabla" style="margin-top:8px"></table>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctrl"><label for="es-r">Radio de la ROI (píxeles) <output for="es-r"></output></label>
+          <input type="range" id="es-r" min="3" max="24" step="1" value="10"></div>
+        <label style="display:block;margin:6px 0"><input type="checkbox" id="es-necrosis"> Centro necrótico (sin captación)</label>
+        <label style="display:block;margin:6px 0"><input type="checkbox" id="es-agresiva" checked> Zona más agresiva en un lado</label>
+        <label style="display:block;margin:6px 0"><input type="checkbox" id="es-vecina"> Otra lesión más caliente al lado</label>
+        <div class="btns"><button id="es-ruido">Otra realización del ruido</button></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">z-score: ¿cuánto se aleja de lo normal?</h3>
+        <div id="zs-enunciado"></div>
+        <div class="ctrl" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label>z = <input type="number" id="zs-r" step="0.1"></label>
+        </div>
+        <div class="btns">
+          <button class="primary" id="zs-comprobar">Comprobar</button>
+          <button id="zs-otro">Otro</button>
+        </div>
+        <div id="zs-resultado"></div>
+      </div>
+      <div class="reto">
+        <strong>Reto.</strong> (1) Agranda la ROI hasta coger tejido sano: ¿qué cae más, la media o la mediana? (2) Activa «otra lesión más caliente» y agranda la ROI: ¿cuándo salta el máximo? (3) Con el centro necrótico, ¿qué descriptor describe mejor la parte viva del tumor?
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    Teledetección y Procesado de Imágenes · Grado en Física, UNIR · Curso 2026-27.
+    Todas las imágenes son sintéticas, generadas en tu navegador; no son datos de pacientes.
+  </div>
+</footer>
+<script src="../assets/comun.js?v=7"></script>
+<script src="../tema02/fantoma.js?v=1"></script>
+<script src="texturas.js?v=1"></script>
+<script src="forma.js?v=1"></script>
+<script src="estadistica.js?v=1"></script>
+</body>
+</html>

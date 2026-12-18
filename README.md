@@ -33,6 +33,10 @@ tema04/             Tema 4: umbral y Otsu («gánale a Otsu», iluminación no u
 tema05/             Tema 5: volumen 3D sintético (tres planos, MIP, crecimiento de regiones
                     con 6 o 26 vecinos), perfusión (modelo generalizado, curvas tipo I/II/III,
                     película y mapas paramétricos) y difusión (ADC, minicálculo)
+tema06/             Tema 6: texturas (pintar, GLCM con las métricas de Haralick, juego de
+                    adivinar la textura), forma de una lesión (circularidad, compactibilidad,
+                    perímetro por lados de píxel: π = 4) y estadística de una ROI con
+                    z-score (minicálculo)
 ```
 
 Para añadir un tema: copiar `tema01/` como `temaXX/`, cambiar las pestañas y
